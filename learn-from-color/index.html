@@ -1,0 +1,3694 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10171e" />
+    <meta
+      name="description"
+      content="Color recordings supervise a LiDAR model that segments scenes using sensor measurements and calibration alone. Explore text queries, beam density and transfer across sensors."
+    />
+    <title>
+      Learn from Color, Deploy without it: Open-Vocabulary LiDAR Segmentation
+      across Sensors
+    </title>
+    <link
+      rel="canonical"
+      href="https://k-shenbagaraj.github.io/learn-from-color/"
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://k-shenbagaraj.github.io/learn-from-color/"
+    />
+    <meta
+      property="og:title"
+      content="Learn from Color, Deploy without it: Open-Vocabulary LiDAR Segmentation across Sensors"
+    />
+    <meta
+      property="og:description"
+      content="Compare recorded color with LiDAR-only predictions, query real 3D scans, and explore how predictions change across sensors and beam densities."
+    />
+    <meta
+      property="og:image"
+      content="https://k-shenbagaraj.github.io/learn-from-color/assets/project-preview.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta
+      property="og:image:alt"
+      content="The project film title beside a street scan in which each color represents a predicted class."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="citation_title"
+      content="Learn from Color, Deploy without it: Open-Vocabulary LiDAR Segmentation across Sensors"
+    />
+    <meta name="citation_author" content="Shenbagaraj Kannapiran" />
+    <meta name="citation_author" content="Junmin Liu" />
+    <meta name="citation_author" content="Ian Miller" />
+    <meta name="citation_author" content="Vibhor Sood" />
+    <meta name="citation_author" content="Eric Eaton" />
+    <meta name="citation_author" content="Camillo Jose Taylor" />
+    <link rel="icon" href="assets/icon.png" type="image/png" />
+    <link
+      rel="preload"
+      href="assets/fonts/instrument-sans.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body id="top">
+    <a class="skip" href="#abstract">Skip to the abstract</a>
+    <header class="masthead" data-over-film>
+      <div class="wrap masthead-inner">
+        <a class="brand" href="#top" aria-label="Learn from Color project home"
+          ><span class="brand-mark" aria-hidden="true"
+            ><i></i><i></i><i></i></span
+          >Learn from Color</a
+        >
+        <nav aria-label="Research sections">
+          <a class="nav-tab" href="#abstract" aria-current="location"
+            >Overview</a
+          >
+          <a class="nav-tab" href="#method">Method</a>
+          <details class="nav-demos">
+            <summary class="nav-tab">Demos</summary>
+            <div class="demo-links">
+              <a href="#explorer">Text queries</a>
+              <a href="#beam-density">Beam density</a>
+              <a href="#sensors">Cross-sensor transfer</a>
+            </div>
+          </details>
+          <a class="nav-tab" href="#results">Results</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="paper-hero" aria-labelledby="paper-title">
+        <div class="hero-film" aria-hidden="true">
+          <video
+            id="motion"
+            loop
+            muted
+            playsinline
+            preload="metadata"
+            poster="assets/video/gough-street.webp"
+            width="1600"
+            height="750"
+          >
+            <source src="assets/video/scene-reel.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="paper-head wrap">
+          <h1
+            id="paper-title"
+            aria-label="Learn from Color, Deploy without it."
+          >
+            <span class="color-title" data-glow="Learn from Color,"
+              >Learn from Color,</span
+            >
+            <wbr /><span class="silver-title">Deploy without it.</span>
+          </h1>
+          <p class="paper-subtitle">
+            Open-Vocabulary LiDAR Segmentation across Sensors
+          </p>
+          <ul class="paper-authors" aria-label="Authors">
+            <li>Shenbagaraj Kannapiran<sup>1</sup></li>
+            <li>Junmin Liu<sup>1</sup></li>
+            <li>Ian Miller<sup>2</sup></li>
+            <li>Vibhor Sood<sup>2</sup></li>
+            <li>Eric Eaton<sup>1</sup></li>
+            <li>Camillo Jose Taylor<sup>1</sup></li>
+          </ul>
+          <div
+            class="paper-affiliations"
+            role="group"
+            aria-label="Author affiliations"
+          >
+            <a
+              href="https://www.grasp.upenn.edu/"
+              aria-label="Affiliation 1. GRASP Laboratory, University of Pennsylvania"
+              title="GRASP Laboratory, University of Pennsylvania"
+            >
+              <sup aria-hidden="true">1</sup>
+              <img
+                class="grasp-logo"
+                src="assets/affiliations/penn-grasp.svg"
+                width="2162"
+                height="1054"
+                alt="Penn Engineering and GRASP Laboratory"
+              />
+            </a>
+            <a
+              href="https://burro.ai/"
+              aria-label="Affiliation 2. Burro"
+              title="Burro"
+            >
+              <sup aria-hidden="true">2</sup>
+              <img
+                class="burro-logo"
+                src="assets/affiliations/burro.png"
+                width="1000"
+                height="229"
+                alt="Burro"
+              />
+            </a>
+          </div>
+          <div class="resources" aria-label="Project resources">
+            <a
+              class="resource resource-active"
+              id="open-film"
+              href="assets/video/project-film.mp4"
+              ><i class="play-icon" aria-hidden="true"></i>Project video</a
+            >
+            <a class="resource" href="#explorer"
+              ><i class="cloud-icon" aria-hidden="true"></i>Interactive demo</a
+            >
+            <span class="resource pending"
+              ><i class="paper-icon" aria-hidden="true"></i>Paper
+              <small>arXiv soon</small></span
+            >
+            <span class="resource pending"
+              ><i class="code-icon" aria-hidden="true">&lt;/&gt;</i>Code
+              <small>Coming soon</small></span
+            >
+          </div>
+        </div>
+        <div class="hero-foot wrap">
+          <div class="hero-location" id="header-picker">
+            <button
+              type="button"
+              id="choose-scene"
+              aria-controls="scene-options"
+              aria-expanded="false"
+              aria-label="Choose header scene, current scene Gough Street"
+              hidden
+            >
+              <img
+                id="scene-thumb"
+                src="assets/video/thumb-gough.webp"
+                width="162"
+                height="100"
+                alt=""
+              />
+              <span
+                ><strong id="scene-name">Gough Street</strong
+                ><small id="scene-credit">256 beams · Frame 60</small></span
+              >
+              <i class="picker-chevron" aria-hidden="true"></i>
+            </button>
+            <div
+              id="scene-options"
+              role="group"
+              aria-label="Header recordings"
+              hidden
+            >
+              <button type="button" data-frame="60" aria-pressed="true">
+                <img
+                  src="assets/video/thumb-gough.webp"
+                  width="162"
+                  height="100"
+                  alt=""
+                /><span
+                  ><strong>Gough Street</strong
+                  ><small>San Francisco</small></span
+                ><i aria-hidden="true">✓</i>
+              </button>
+              <button type="button" data-frame="5000" aria-pressed="false">
+                <img
+                  src="assets/video/thumb-yosemite.webp"
+                  width="162"
+                  height="100"
+                  alt=""
+                /><span
+                  ><strong>Yosemite Valley</strong
+                  ><small>Forest road</small></span
+                ><i aria-hidden="true">✓</i>
+              </button>
+              <button type="button" data-frame="200" aria-pressed="false">
+                <img
+                  src="assets/video/thumb-balmy.webp"
+                  width="162"
+                  height="100"
+                  alt=""
+                /><span
+                  ><strong>Balmy Alley</strong
+                  ><small>San Francisco</small></span
+                ><i aria-hidden="true">✓</i>
+              </button>
+            </div>
+            <noscript>Gough Street, San Francisco · 256 beams</noscript>
+          </div>
+          <div class="hero-playback">
+            <div
+              class="phase-choices"
+              aria-label="Inspect a stage of the scan animation"
+              role="group"
+              hidden
+            >
+              <button type="button" data-phase="color" aria-pressed="true">
+                Recorded color</button
+              ><button
+                type="button"
+                data-phase="reflectivity"
+                aria-pressed="false"
+              >
+                Reflectivity</button
+              ><button
+                type="button"
+                data-phase="prediction"
+                aria-pressed="false"
+              >
+                Prediction
+              </button>
+            </div>
+            <button
+              class="motion-toggle"
+              id="motion-toggle"
+              type="button"
+              aria-label="Play scan animation"
+              title="Play scan animation"
+              hidden
+            >
+              <i class="play-icon" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="wrap reading-section"
+        id="abstract"
+        aria-labelledby="abstract-title"
+      >
+        <h2 id="abstract-title">Abstract</h2>
+        <div class="prose">
+          <p class="abstract-lead">
+            Recent color LiDAR releases record appearance alongside 3D
+            measurements, opening a path to automatic segmentation supervision
+            that can benefit sensors without color capability.
+          </p>
+          <p>
+            We use visual foundation models to generate semantic pseudo-labels,
+            independent query masks, and language-aligned region features from
+            these recordings, then distill both forms of supervision into a
+            text-queryable LiDAR network. To accommodate differences in sensor
+            sampling, a residual angular canonicalizer maps calibrated rays from
+            native beam layouts to a shared grid. With color processing confined
+            to supervision generation, the trained network predicts semantic
+            labels and independent text-conditioned masks from LiDAR
+            measurements and calibration alone, allowing related concepts such
+            as "tree" and "tree trunk" to select overlapping regions.
+          </p>
+          <p>
+            Frozen-model evaluation achieves <strong>71.30%</strong>,
+            <strong>55.13%</strong>, and <strong>59.09%</strong> mIoU on unseen
+            PandaSet, GOOSE, and SemanticPOSS data under a shared five-class
+            taxonomy of vehicle, ground, building, person, and vegetation.
+            Complementary studies examine KITTI fine-tuning, indoor teacher
+            agreement, and reduced beam density, connecting automatic
+            pseudo-label generation to reusable segmentation for robotic
+            perception.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="wrap paper-section"
+        id="method"
+        aria-labelledby="method-title"
+      >
+        <div class="section-heading">
+          <h2 id="method-title">Method</h2>
+          <p>
+            SAM3 supplies masks and SigLIP2 supplies language-aligned region
+            features from color recordings. A residual angular canonicalizer
+            maps range, reflectivity and validity to a shared grid. An adapted
+            DINOv3 encoder and detail decoder predict labels and independent
+            query masks.
+          </p>
+        </div>
+        <figure class="method-figure">
+          <div class="method-toolbar" hidden>
+            <span>Chinatown crossing · 64-beam student input</span>
+            <div class="method-actions">
+              <button
+                type="button"
+                id="method-play"
+                aria-controls="method-film"
+              >
+                <i class="play-icon" aria-hidden="true"></i
+                ><span>Play figure</span>
+              </button>
+              <button
+                type="button"
+                id="method-zoom"
+                aria-controls="method-window"
+                aria-pressed="false"
+              >
+                <i aria-hidden="true"></i><span>Enlarge</span>
+              </button>
+            </div>
+          </div>
+          <div
+            class="method-scroll"
+            id="method-window"
+            role="region"
+            aria-label="Method diagram"
+            tabindex="-1"
+          >
+            <div class="method-art">
+              <svg
+                width="0"
+                height="0"
+                class="method-mask"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <defs>
+                  <clipPath
+                    id="method-pictures"
+                    clipPathUnits="objectBoundingBox"
+                  >
+                    <rect
+                      x="0.02297508"
+                      y="0.13985375"
+                      width="0.17017134"
+                      height="0.11517368"
+                    />
+                    <rect
+                      x="0.45599689"
+                      y="0.12979890"
+                      width="0.17601246"
+                      height="0.09506399"
+                    />
+                    <rect
+                      x="0.02297508"
+                      y="0.61425960"
+                      width="0.15926791"
+                      height="0.06307130"
+                    />
+                    <rect
+                      x="0.02297508"
+                      y="0.72212066"
+                      width="0.15926791"
+                      height="0.06307130"
+                    />
+                    <rect
+                      x="0.02297508"
+                      y="0.82906764"
+                      width="0.15926791"
+                      height="0.06307130"
+                    />
+                    <rect
+                      x="0.71378505"
+                      y="0.55850091"
+                      width="0.05880062"
+                      height="0.03839123"
+                    />
+                    <rect
+                      x="0.88940810"
+                      y="0.55850091"
+                      width="0.07204050"
+                      height="0.03839123"
+                    />
+                    <rect
+                      x="0.71378505"
+                      y="0.59689214"
+                      width="0.24766355"
+                      height="0.28519196"
+                    />
+                    <rect
+                      x="0.71378505"
+                      y="0.88208409"
+                      width="0.01012461"
+                      height="0.02833638"
+                    />
+                    <rect
+                      x="0.93808411"
+                      y="0.88208409"
+                      width="0.02336449"
+                      height="0.02833638"
+                    />
+                  </clipPath>
+                </defs>
+              </svg>
+              <img
+                src="assets/manuscript-schematic.webp"
+                srcset="
+                  assets/manuscript-schematic-1600.webp 1600w,
+                  assets/manuscript-schematic.webp      5981w
+                "
+                sizes="auto, (max-width: 75rem) 94vw, 72rem"
+                width="5981"
+                height="2548"
+                loading="lazy"
+                alt="Original method diagram. Above, SAM3 and SigLIP2 generate pseudo-labels and region features from color LiDAR to train the network. Below, reflectivity, range, a validity mask and calibrated ray angles feed the angular canonicalizer, DINOv3 and the detail decoder. A SigLIP2 text query conditions the output heads, and predictions are mapped to 3D points."
+              />
+              <video
+                id="method-film"
+                src="assets/video/method-loop.mp4"
+                width="2568"
+                height="1094"
+                loop
+                muted
+                playsinline
+                preload="none"
+                aria-hidden="true"
+              ></video>
+            </div>
+          </div>
+          <noscript
+            ><a href="assets/video/method-loop.mp4"
+              >Watch the animated figure</a
+            ></noscript
+          >
+        </figure>
+        <section
+          class="comparison-gallery"
+          id="comparisons"
+          aria-labelledby="comparison-heading"
+        >
+          <h3 id="comparison-heading">
+            Compare color, reflectivity and semantic predictions
+          </h3>
+          <div id="comparison-scenes" class="comparison-scenes">
+            <a
+              class="comparison-card"
+              href="assets/chinatown-prediction.webp"
+              data-source="assets/chinatown"
+              data-description="A Chinatown street with buildings facing parked cars."
+              data-place="San Francisco, CA"
+              data-sensor="256 beams · Frame 700"
+              data-classes="Building,Road,Car"
+            >
+              <span class="comparison-preview" aria-hidden="true">
+                <img
+                  src="assets/comparisons/chinatown-thumb.webp"
+                  srcset="
+                    assets/comparisons/chinatown-thumb.webp  672w,
+                    assets/chinatown-color.webp             1362w
+                  "
+                  sizes="(max-width: 650px) 47vw, (max-width: 1250px) 31vw, 380px"
+                  width="1362"
+                  height="749"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                />
+                <img
+                  class="preview-prediction"
+                  src="assets/comparisons/chinatown-prediction-thumb.webp"
+                  srcset="
+                    assets/comparisons/chinatown-prediction-thumb.webp  672w,
+                    assets/chinatown-prediction.webp                   1362w
+                  "
+                  sizes="(max-width: 650px) 47vw, (max-width: 1250px) 31vw, 380px"
+                  width="1362"
+                  height="749"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                />
+              </span>
+              <span class="comparison-card-title"
+                >Chinatown<i class="expand-corners" aria-hidden="true"></i
+              ></span>
+            </a>
+            <a
+              class="comparison-card"
+              href="assets/comparisons/gough-street-prediction.webp"
+              data-source="assets/comparisons/gough-street"
+              data-description="A tree-lined city block with cars parked along both curbs."
+              data-place="San Francisco, CA"
+              data-sensor="256 beams · Frame 60"
+              data-classes="Building,Road,Car"
+            >
+              <span class="comparison-preview" aria-hidden="true">
+                <img
+                  src="assets/comparisons/gough-street-thumb.webp"
+                  srcset="
+                    assets/comparisons/gough-street-thumb.webp  672w,
+                    assets/comparisons/gough-street-color.webp 1400w
+                  "
+                  sizes="(max-width: 650px) 47vw, (max-width: 1250px) 31vw, 380px"
+                  width="1400"
+                  height="700"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                />
+                <img
+                  class="preview-prediction"
+                  src="assets/comparisons/gough-street-prediction-thumb.webp"
+                  srcset="
+                    assets/comparisons/gough-street-prediction-thumb.webp  672w,
+                    assets/comparisons/gough-street-prediction.webp       1400w
+                  "
+                  sizes="(max-width: 650px) 47vw, (max-width: 1250px) 31vw, 380px"
+                  width="1400"
+                  height="700"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                />
+              </span>
+              <span class="comparison-card-title"
+                >Gough Street<i class="expand-corners" aria-hidden="true"></i
+              ></span>
+            </a>
+            <a
+              class="comparison-card"
+              href="assets/comparisons/balmy-alley-0012-prediction.webp"
+              data-source="assets/comparisons/balmy-alley-0012"
+              data-description="Parked cars and a tree canopy seen across the street from a painted doorway at the mouth of Balmy Alley."
+              data-place="San Francisco, CA"
+              data-sensor="256 beams · Frame 12"
+              data-classes="Car,Tree,Road,Building"
+            >
+              <span class="comparison-preview" aria-hidden="true">
+                <img
+                  src="assets/comparisons/balmy-alley-0012-thumb.webp"
+                  srcset="
+                    assets/comparisons/balmy-alley-0012-thumb.webp  672w,
+                    assets/comparisons/balmy-alley-0012-color.webp 1400w
+                  "
+                  sizes="(max-width: 650px) 47vw, (max-width: 1250px) 31vw, 380px"
+                  width="1400"
+                  height="700"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                />
+                <img
+                  class="preview-prediction"
+                  src="assets/comparisons/balmy-alley-0012-prediction-thumb.webp"
+                  srcset="
+                    assets/comparisons/balmy-alley-0012-prediction-thumb.webp  672w,
+                    assets/comparisons/balmy-alley-0012-prediction.webp       1400w
+                  "
+                  sizes="(max-width: 650px) 47vw, (max-width: 1250px) 31vw, 380px"
+                  width="1400"
+                  height="700"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                />
+              </span>
+              <span class="comparison-card-title"
+                >Balmy Alley entrance<i
+                  class="expand-corners"
+                  aria-hidden="true"
+                ></i
+              ></span>
+            </a>
+            <a
+              class="comparison-card"
+              href="assets/comparisons/yosemite-meadow-prediction.webp"
+              data-source="assets/comparisons/yosemite-meadow"
+              data-description="An open meadow and a stand of trees on opposite sides of a paved road."
+              data-place="Yosemite Valley, CA"
+              data-sensor="256 beams · Frame 5000"
+              data-classes="Low vegetation,Tree,Road"
+            >
+              <span class="comparison-preview" aria-hidden="true">
+                <img
+                  src="assets/comparisons/yosemite-meadow-thumb.webp"
+                  srcset="
+                    assets/comparisons/yosemite-meadow-thumb.webp  672w,
+                    assets/comparisons/yosemite-meadow-color.webp 1400w
+                  "
+                  sizes="(max-width: 650px) 47vw, (max-width: 1250px) 31vw, 380px"
+                  width="1400"
+                  height="700"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                />
+                <img
+                  class="preview-prediction"
+                  src="assets/comparisons/yosemite-meadow-prediction-thumb.webp"
+                  srcset="
+                    assets/comparisons/yosemite-meadow-prediction-thumb.webp  672w,
+                    assets/comparisons/yosemite-meadow-prediction.webp       1400w
+                  "
+                  sizes="(max-width: 650px) 47vw, (max-width: 1250px) 31vw, 380px"
+                  width="1400"
+                  height="700"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                />
+              </span>
+              <span class="comparison-card-title"
+                >Yosemite meadow<i class="expand-corners" aria-hidden="true"></i
+              ></span>
+            </a>
+            <a
+              class="comparison-card"
+              href="assets/comparisons/forest-road-prediction.webp"
+              data-source="assets/comparisons/forest-road"
+              data-description="Tall trunks and undergrowth on either side of a forest road."
+              data-place="Wooded two-lane road"
+              data-sensor="256 beams · Frame 600"
+              data-classes="Tree,Low vegetation,Road"
+            >
+              <span class="comparison-preview" aria-hidden="true">
+                <img
+                  src="assets/comparisons/forest-road-thumb.webp"
+                  srcset="
+                    assets/comparisons/forest-road-thumb.webp  672w,
+                    assets/comparisons/forest-road-color.webp 1400w
+                  "
+                  sizes="(max-width: 650px) 47vw, (max-width: 1250px) 31vw, 380px"
+                  width="1400"
+                  height="700"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                />
+                <img
+                  class="preview-prediction"
+                  src="assets/comparisons/forest-road-prediction-thumb.webp"
+                  srcset="
+                    assets/comparisons/forest-road-prediction-thumb.webp  672w,
+                    assets/comparisons/forest-road-prediction.webp       1400w
+                  "
+                  sizes="(max-width: 650px) 47vw, (max-width: 1250px) 31vw, 380px"
+                  width="1400"
+                  height="700"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                />
+              </span>
+              <span class="comparison-card-title"
+                >Forest road<i class="expand-corners" aria-hidden="true"></i
+              ></span>
+            </a>
+            <a
+              class="comparison-card"
+              href="assets/comparisons/traffic-intersection-prediction.webp"
+              data-source="assets/comparisons/traffic-intersection"
+              data-description="A white minivan crosses a striped crosswalk beside a traffic officer."
+              data-place="Officer-directed crossing"
+              data-sensor="256 beams · Frame 100"
+              data-classes="Person,Car,Road"
+            >
+              <span class="comparison-preview" aria-hidden="true">
+                <img
+                  src="assets/comparisons/traffic-intersection-thumb.webp"
+                  srcset="
+                    assets/comparisons/traffic-intersection-thumb.webp  672w,
+                    assets/comparisons/traffic-intersection-color.webp 1400w
+                  "
+                  sizes="(max-width: 650px) 47vw, (max-width: 1250px) 31vw, 380px"
+                  width="1400"
+                  height="700"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                />
+                <img
+                  class="preview-prediction"
+                  src="assets/comparisons/traffic-intersection-prediction-thumb.webp"
+                  srcset="
+                    assets/comparisons/traffic-intersection-prediction-thumb.webp  672w,
+                    assets/comparisons/traffic-intersection-prediction.webp       1400w
+                  "
+                  sizes="(max-width: 650px) 47vw, (max-width: 1250px) 31vw, 380px"
+                  width="1400"
+                  height="700"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                />
+              </span>
+              <span class="comparison-card-title"
+                >Traffic intersection<i
+                  class="expand-corners"
+                  aria-hidden="true"
+                ></i
+              ></span>
+            </a>
+          </div>
+          <dialog id="comparison-dialog" aria-labelledby="comparison-title">
+            <figure class="specimen">
+              <header class="plate-header">
+                <div class="plate-heading">
+                  <h3 id="comparison-title">Chinatown</h3>
+                  <span id="comparison-place">San Francisco, CA</span>
+                  <small id="comparison-sensor">256 beams · Frame 700</small>
+                </div>
+                <div class="plate-actions">
+                  <button
+                    type="button"
+                    id="previous-comparison"
+                    aria-label="Previous scene"
+                    title="Previous scene"
+                  >
+                    ←
+                  </button>
+                  <button
+                    type="button"
+                    id="next-comparison"
+                    aria-label="Next scene"
+                    title="Next scene"
+                  >
+                    →
+                  </button>
+                  <button type="button" id="close-comparison" autofocus>
+                    Close
+                  </button>
+                </div>
+              </header>
+              <div class="specimen-window" id="comparison" style="--split: 36%">
+                <div class="scan-floor" aria-hidden="true"></div>
+                <img
+                  class="scan-layer"
+                  id="hero-scan"
+                  src="assets/chinatown-prediction.webp"
+                  width="1362"
+                  height="749"
+                  alt="A Chinatown street with buildings in apricot, roads in teal and cars in violet, colored by the predicted semantic class."
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="input-layer">
+                  <img
+                    class="scan-layer"
+                    id="input-scan"
+                    src="assets/chinatown-color.webp"
+                    loading="lazy"
+                    decoding="async"
+                    width="1362"
+                    height="749"
+                    alt="The same real LiDAR returns shown in the recorded colors of the street."
+                  />
+                </div>
+                <span class="wipe-guide" aria-hidden="true"><i></i></span>
+                <input
+                  type="range"
+                  id="wipe"
+                  min="0"
+                  max="100"
+                  value="36"
+                  aria-label="Compare the measured scene with the semantic prediction"
+                  aria-valuetext="36 percent recorded color"
+                />
+                <span class="compare-hint" aria-hidden="true"
+                  >Drag to compare</span
+                >
+              </div>
+              <p
+                id="comparison-message"
+                class="comparison-message"
+                role="status"
+                hidden
+              >
+                The comparison could not load.
+                <button type="button" id="retry-comparison">Retry</button>
+              </p>
+              <figcaption id="specimen-caption">
+                <div class="input-controls">
+                  <span class="mode-label">Reference</span>
+                  <fieldset
+                    class="hero-modes"
+                    aria-label="Reference appearance"
+                  >
+                    <label
+                      ><input
+                        type="radio"
+                        name="appearance"
+                        value="color"
+                        checked
+                      /><span>Color</span></label
+                    ><label
+                      ><input
+                        type="radio"
+                        name="appearance"
+                        value="reflectivity"
+                      /><span>Reflectivity</span></label
+                    >
+                  </fieldset>
+                </div>
+                <div class="legend-wrap">
+                  <span class="mode-label">Prediction</span
+                  ><span class="legend" id="comparison-legend">
+                    <span style="--swatch: #f5b490">Building</span>
+                    <span style="--swatch: #55c0c2">Road</span>
+                    <span style="--swatch: #b0a3ff">Car</span>
+                  </span>
+                </div>
+              </figcaption>
+            </figure>
+          </dialog>
+        </section>
+      </section>
+
+      <section
+        class="wrap paper-section"
+        id="explorer"
+        aria-labelledby="explorer-title"
+      >
+        <div class="section-heading">
+          <h2 id="explorer-title">Interactive demo</h2>
+          <p>
+            Choose a recording and one or more text prompts. Compare the saved
+            LiDAR-only predictions with recorded color from the same viewpoint,
+            or isolate the returns that match your selection.
+          </p>
+        </div>
+        <div class="explorer" hidden>
+          <fieldset class="scene-list">
+            <legend class="sr-only">Choose a LiDAR recording</legend>
+            <label
+              ><input type="radio" name="scene" value="yosemite" checked /><span
+                class="scene-choice"
+                ><img
+                  src="assets/scans/yosemite-3700-sign.webp"
+                  loading="lazy"
+                  decoding="async"
+                  width="120"
+                  height="58"
+                  alt=""
+                /><span>Yosemite Valley<small>Meadow road</small></span></span
+              ></label
+            >
+            <label
+              ><input type="radio" name="scene" value="mural" /><span
+                class="scene-choice"
+                ><img
+                  src="assets/scans/balmy-0000-details.webp"
+                  loading="lazy"
+                  decoding="async"
+                  width="120"
+                  height="58"
+                  alt=""
+                /><span>Balmy Alley<small>Alley entrance</small></span></span
+              ></label
+            >
+            <label
+              ><input type="radio" name="scene" value="indoor" /><span
+                class="scene-choice"
+                ><img
+                  src="assets/scans/film-lab-34170.webp"
+                  loading="lazy"
+                  decoding="async"
+                  width="120"
+                  height="58"
+                  alt=""
+                /><span
+                  >Cafeteria seating<small>Tables and chairs</small></span
+                ></span
+              ></label
+            >
+          </fieldset>
+          <div class="query-toolbar" hidden>
+            <fieldset id="query-projection" class="query-options" hidden>
+              <legend class="sr-only">Recording view</legend>
+              <span aria-hidden="true">View</span>
+              <label
+                ><input
+                  type="radio"
+                  name="projection"
+                  value="points"
+                  checked
+                /><span>3D scan</span></label
+              >
+              <label
+                ><input type="radio" name="projection" value="image" /><span
+                  >Sensor image</span
+                ></label
+              >
+            </fieldset>
+            <div id="query-views" role="group" aria-label="Prediction display">
+              <button type="button" data-appearance="masks" aria-pressed="true">
+                Query masks
+              </button>
+              <button
+                type="button"
+                data-appearance="color"
+                aria-pressed="false"
+              >
+                Recorded color
+              </button>
+              <button
+                type="button"
+                data-appearance="isolated"
+                aria-pressed="false"
+              >
+                Selected only
+              </button>
+            </div>
+          </div>
+          <div class="workbench">
+            <div class="cloud-stage">
+              <div class="viewport-info">
+                <strong id="viewport-title">Yosemite Valley</strong
+                ><span id="frame-label">Frame 3700 · 64 beams</span>
+              </div>
+              <canvas
+                id="cloud"
+                tabindex="0"
+                aria-label="Interactive 3D LiDAR point cloud"
+                aria-describedby="cloud-help scan-summary"
+                >Interactive point cloud of the selected recording.</canvas
+              >
+              <div
+                id="query-image"
+                role="group"
+                aria-label="Sensor images"
+                hidden
+              ></div>
+              <span class="cloud-message" id="cloud-message" role="status"
+                >Loading the scan…</span
+              >
+              <div
+                class="view-tools"
+                role="group"
+                aria-label="Point cloud camera"
+              >
+                <button
+                  type="button"
+                  data-camera="out"
+                  aria-label="Zoom out"
+                  title="Zoom out"
+                >
+                  −</button
+                ><button
+                  type="button"
+                  data-camera="in"
+                  aria-label="Zoom in"
+                  title="Zoom in"
+                >
+                  +</button
+                ><button
+                  type="button"
+                  data-camera="reset"
+                  aria-label="Reset view"
+                  title="Reset view"
+                >
+                  <span class="reset-glyph" aria-hidden="true">⟲</span>
+                </button>
+              </div>
+              <div class="stage-foot">
+                <span class="drag-hint">Drag to orbit</span
+                ><span id="scale" class="scale">10 m</span>
+              </div>
+            </div>
+            <aside class="prompt-panel" aria-label="Query settings">
+              <h3>Text prompts</h3>
+              <div
+                class="prompts"
+                id="prompts"
+                role="group"
+                aria-label="Toggle predicted masks"
+              ></div>
+              <div
+                class="selection"
+                id="scan-summary"
+                aria-live="polite"
+                aria-atomic="true"
+              >
+                <span class="panel-kicker">Selected returns · full scan</span>
+                <p>
+                  <strong id="selected-count">—</strong
+                  ><span id="total-count"></span>
+                </p>
+                <div class="fraction" aria-hidden="true">
+                  <i id="coverage"></i>
+                </div>
+                <small id="overlap"></small>
+              </div>
+            </aside>
+          </div>
+          <div class="demo-foot">
+            <span
+              id="film-legend"
+              class="legend"
+              aria-label="Film prediction classes"
+              hidden
+            ></span>
+            <span id="mask-key"
+              >Cream marks points shared by multiple selected prompts.</span
+            ><span id="cloud-help"
+              >Drag or use arrow keys to orbit. Use + and − to zoom.</span
+            >
+          </div>
+        </div>
+        <noscript
+          ><p class="static-note">
+            Enable JavaScript to explore the 3D scans. The paper’s query
+            examples are shown below.
+          </p>
+          <img
+            class="fallback-queries"
+            src="assets/query-examples.webp"
+            alt="Recorded color and predicted masks for chairs, trees, tree trunks, granite rock, painted walls, poles and shrubs."
+        /></noscript>
+      </section>
+
+      <section
+        class="wrap paper-section"
+        id="beam-density"
+        aria-labelledby="beam-title"
+      >
+        <div class="section-heading">
+          <h2 id="beam-title">Beam density</h2>
+          <p>
+            Five synchronized videos follow the same pedestrians through a
+            Chinatown crosswalk. Each shows a separate run of the frozen model
+            on the same 60 scans. Scrub all five together, or switch to a fixed
+            scan to step from 256 to 16 beams.
+          </p>
+        </div>
+        <div
+          class="beam-mode-switch"
+          role="group"
+          aria-label="Beam experiment view"
+          hidden
+        >
+          <button
+            type="button"
+            data-beam-mode="motion"
+            aria-controls="beam-films"
+            aria-pressed="true"
+          >
+            Moving sequence
+          </button>
+          <button
+            type="button"
+            data-beam-mode="still"
+            aria-controls="beam-fixed"
+            aria-pressed="false"
+          >
+            Fixed scan
+          </button>
+        </div>
+        <div class="beam-films" id="beam-films" hidden>
+          <div class="clip-wall">
+            <figure>
+              <video
+                muted
+                playsinline
+                loop
+                preload="none"
+                width="1120"
+                height="634"
+                poster="assets/beams/beam-256.webp"
+                src="assets/beams/beam-256.mp4"
+                aria-label="Semantic predictions on the Chinatown sequence at 256 beams"
+              ></video>
+              <figcaption>256 beams</figcaption>
+              <a
+                class="expand-clip"
+                href="assets/beams/beam-256.mp4"
+                aria-label="Enlarge 256-beam video"
+                title="Enlarge 256-beam video"
+                ><i aria-hidden="true"></i
+              ></a>
+            </figure>
+            <figure>
+              <video
+                muted
+                playsinline
+                loop
+                preload="none"
+                width="1120"
+                height="634"
+                poster="assets/beams/beam-128.webp"
+                src="assets/beams/beam-128.mp4"
+                aria-label="Semantic predictions on the Chinatown sequence at 128 beams"
+              ></video>
+              <figcaption>128 beams</figcaption>
+              <a
+                class="expand-clip"
+                href="assets/beams/beam-128.mp4"
+                aria-label="Enlarge 128-beam video"
+                title="Enlarge 128-beam video"
+                ><i aria-hidden="true"></i
+              ></a>
+            </figure>
+            <figure>
+              <video
+                muted
+                playsinline
+                loop
+                preload="none"
+                width="1120"
+                height="634"
+                poster="assets/beams/beam-64.webp"
+                src="assets/beams/beam-64.mp4"
+                aria-label="Semantic predictions on the Chinatown sequence at 64 beams"
+              ></video>
+              <figcaption>64 beams</figcaption>
+              <a
+                class="expand-clip"
+                href="assets/beams/beam-64.mp4"
+                aria-label="Enlarge 64-beam video"
+                title="Enlarge 64-beam video"
+                ><i aria-hidden="true"></i
+              ></a>
+            </figure>
+            <figure>
+              <video
+                muted
+                playsinline
+                loop
+                preload="none"
+                width="1120"
+                height="634"
+                poster="assets/beams/beam-32.webp"
+                src="assets/beams/beam-32.mp4"
+                aria-label="Semantic predictions on the Chinatown sequence at 32 beams"
+              ></video>
+              <figcaption>32 beams</figcaption>
+              <a
+                class="expand-clip"
+                href="assets/beams/beam-32.mp4"
+                aria-label="Enlarge 32-beam video"
+                title="Enlarge 32-beam video"
+                ><i aria-hidden="true"></i
+              ></a>
+            </figure>
+            <figure>
+              <video
+                muted
+                playsinline
+                loop
+                preload="none"
+                width="1120"
+                height="634"
+                poster="assets/beams/beam-16.webp"
+                src="assets/beams/beam-16.mp4"
+                aria-label="Semantic predictions on the Chinatown sequence at 16 beams"
+              ></video>
+              <figcaption>16 beams</figcaption>
+              <a
+                class="expand-clip"
+                href="assets/beams/beam-16.mp4"
+                aria-label="Enlarge 16-beam video"
+                title="Enlarge 16-beam video"
+                ><i aria-hidden="true"></i
+              ></a>
+            </figure>
+          </div>
+          <div class="film-controls">
+            <button type="button" id="beam-film-play">
+              <i class="play-icon" aria-hidden="true"></i
+              ><span>Play videos</span>
+            </button>
+            <label class="shared-frame" for="beam-film-frame"
+              >Shared frame</label
+            >
+            <input
+              id="beam-film-frame"
+              type="range"
+              min="300"
+              max="359"
+              value="300"
+              step="1"
+              aria-label="Shared Chinatown recording frame"
+            />
+            <output id="beam-film-position" for="beam-film-frame">300</output>
+          </div>
+          <p class="beam-film-note">
+            Chinatown crosswalk · Frames 300–359 · 12 seconds at 5 Hz
+          </p>
+        </div>
+        <div class="beam-experiment" id="beam-fixed">
+          <div class="beam-toolbar" hidden>
+            <fieldset class="beam-choices">
+              <legend>Retained beams</legend>
+              <label
+                ><input type="radio" name="beams" value="256" checked /><span
+                  >256</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="beams" value="128" /><span
+                  >128</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="beams" value="64" /><span
+                  >64</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="beams" value="32" /><span
+                  >32</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="beams" value="16" /><span
+                  >16</span
+                ></label
+              >
+            </fieldset>
+            <button type="button" id="beam-play">
+              <i class="play-icon" aria-hidden="true"></i
+              ><span>Play transition</span>
+            </button>
+          </div>
+          <div class="beam-pair">
+            <figure>
+              <figcaption>Measured reflectivity</figcaption>
+              <div
+                class="beam-stack"
+                data-layer="reflectivity"
+                role="img"
+                aria-label="Measured reflectivity at 256 beams"
+              >
+                <img
+                  src="assets/beams/reflectivity-256.webp"
+                  width="1120"
+                  height="634"
+                  loading="lazy"
+                  alt=""
+                  class="current"
+                />
+              </div>
+            </figure>
+            <figure>
+              <figcaption>Semantic prediction</figcaption>
+              <div
+                class="beam-stack"
+                data-layer="prediction"
+                role="img"
+                aria-label="Semantic prediction at 256 beams"
+              >
+                <img
+                  src="assets/beams/prediction-256.webp"
+                  width="1120"
+                  height="634"
+                  loading="lazy"
+                  alt=""
+                  class="current"
+                />
+              </div>
+            </figure>
+          </div>
+          <div class="beam-caption">
+            <span><strong>Chinatown crosswalk</strong> · Frame 300</span
+            ><output id="beam-summary" aria-live="polite"
+              >256 beams · 250,790 input returns</output
+            >
+          </div>
+        </div>
+        <div class="beam-key">
+          <p id="beam-key-title">Prediction classes</p>
+          <ul class="beam-legend" aria-labelledby="beam-key-title">
+            <li style="--class-color: #7461c9">Car or truck</li>
+            <li style="--class-color: #f06b63">Person</li>
+            <li style="--class-color: #8996ad">Road</li>
+            <li style="--class-color: #e8c66a">Sidewalk</li>
+            <li style="--class-color: #79b9e3">Building</li>
+            <li style="--class-color: #a6cf70">Low vegetation</li>
+            <li style="--class-color: #329779">Tree</li>
+          </ul>
+        </div>
+      </section>
+
+      <section
+        class="wrap paper-section"
+        id="sensors"
+        aria-labelledby="sensors-title"
+      >
+        <div class="section-heading">
+          <h2 id="sensors-title">Cross-sensor transfer</h2>
+          <p>
+            Switch between seven physical LiDAR settings to inspect predictions
+            from the same frozen model. Watch the camera orbit one measured
+            scan, or rotate the 3D points yourself and highlight a class.
+          </p>
+        </div>
+        <div class="sensor-experiment" hidden>
+          <fieldset class="sensor-choices">
+            <legend class="sr-only">Choose a sensor and dataset</legend>
+            <label
+              ><input
+                type="radio"
+                name="sensor"
+                value="pandaset"
+                checked
+              /><span
+                ><strong>PandaSet</strong><small>Hesai Pandar64</small></span
+              ></label
+            ><label
+              ><input type="radio" name="sensor" value="goose" /><span
+                ><strong>GOOSE</strong><small>Velodyne VLS-128</small></span
+              ></label
+            ><label
+              ><input type="radio" name="sensor" value="semanticposs" /><span
+                ><strong>SemanticPOSS</strong
+                ><small>Hesai Pandora-40</small></span
+              ></label
+            ><label
+              ><input type="radio" name="sensor" value="kitti" /><span
+                ><strong>SemanticKITTI</strong
+                ><small>Velodyne HDL-64E</small></span
+              ></label
+            ><label
+              ><input type="radio" name="sensor" value="nuscenes" /><span
+                ><strong>nuScenes</strong><small>Velodyne HDL-32E</small></span
+              ></label
+            ><label
+              ><input type="radio" name="sensor" value="rellis_ouster" /><span
+                ><strong>RELLIS-3D</strong><small>Ouster OS1-64</small></span
+              ></label
+            ><label
+              ><input type="radio" name="sensor" value="rellis_velodyne" /><span
+                ><strong>RELLIS-3D</strong><small>Velodyne VLP-32C</small></span
+              ></label
+            >
+          </fieldset>
+          <div class="sensor-inspector">
+            <header class="sensor-head">
+              <div>
+                <h3 id="sensor-title">PandaSet</h3>
+                <p id="sensor-model">Hesai Pandar64 · 64 beams</p>
+              </div>
+              <div class="sensor-playback">
+                <div class="sensor-modes" role="group" aria-label="Sensor view">
+                  <button type="button" data-view="film" aria-pressed="true">
+                    Film</button
+                  ><button
+                    type="button"
+                    data-view="points"
+                    aria-pressed="false"
+                  >
+                    Inspect 3D
+                  </button>
+                </div>
+                <button
+                  id="sensor-cycle"
+                  type="button"
+                  aria-pressed="false"
+                  aria-controls="sensor-film"
+                >
+                  <span class="cycle-switch" aria-hidden="true"></span>Cycle
+                  sensors
+                </button>
+              </div>
+            </header>
+            <div class="sensor-stage">
+              <video
+                id="sensor-film"
+                muted
+                playsinline
+                controls
+                preload="none"
+                width="860"
+                height="450"
+                poster="assets/sensors/pandaset.webp"
+                aria-label="Predictions on a PandaSet scan"
+              ></video>
+              <div class="cloud-stage sensor-orbit" hidden>
+                <canvas
+                  id="sensor-cloud"
+                  tabindex="0"
+                  aria-label="Predicted semantic classes on a measured scan"
+                  aria-describedby="sensor-help"
+                ></canvas>
+                <span class="cloud-message" id="sensor-message" role="status"
+                  >Loading the points…</span
+                >
+                <div class="view-tools" role="group" aria-label="Sensor camera">
+                  <button
+                    type="button"
+                    data-camera="out"
+                    aria-label="Zoom out of sensor scan"
+                  >
+                    −</button
+                  ><button
+                    type="button"
+                    data-camera="in"
+                    aria-label="Zoom in on sensor scan"
+                  >
+                    +</button
+                  ><button
+                    type="button"
+                    data-camera="reset"
+                    aria-label="Reset sensor view"
+                  >
+                    ⟲
+                  </button>
+                </div>
+                <div class="stage-foot">
+                  <span class="drag-hint" id="sensor-help"
+                    >Drag or use arrow keys to orbit</span
+                  ><span id="sensor-scale" class="scale">10 m</span>
+                </div>
+              </div>
+            </div>
+            <div
+              class="sensor-classes"
+              role="group"
+              aria-label="Highlight a predicted class"
+              hidden
+            >
+              <span>Highlight</span
+              ><button type="button" data-class="-1" aria-pressed="true">
+                All
+              </button>
+              <button
+                type="button"
+                data-class="0"
+                style="--class-color: #8b5cf6"
+                aria-pressed="false"
+              >
+                Vehicle
+              </button>
+              <button
+                type="button"
+                data-class="1"
+                style="--class-color: #00b8cf"
+                aria-pressed="false"
+              >
+                Ground
+              </button>
+              <button
+                type="button"
+                data-class="2"
+                style="--class-color: #ffad26"
+                aria-pressed="false"
+              >
+                Building
+              </button>
+              <button
+                type="button"
+                data-class="3"
+                style="--class-color: #ff544f"
+                aria-pressed="false"
+              >
+                Person
+              </button>
+              <button
+                type="button"
+                data-class="4"
+                style="--class-color: #20a875"
+                aria-pressed="false"
+              >
+                Vegetation
+              </button>
+            </div>
+            <div class="sensor-readout">
+              <dl class="sensor-metrics">
+                <div>
+                  <dt id="sensor-score-label">Dataset mIoU</dt>
+                  <dd id="sensor-score">71.30%</dd>
+                  <dd class="metric-context" id="sensor-score-context">
+                    5 evaluated classes
+                  </dd>
+                </div>
+                <div>
+                  <dt id="sensor-count-label">Returns in view</dt>
+                  <dd id="sensor-count">92,284</dd>
+                  <dd class="metric-context" id="sensor-frame">
+                    Sequence 001 · Scan 10
+                  </dd>
+                </div>
+              </dl>
+              <div class="sensor-details">
+                <span id="sensor-split">Unseen dataset</span>
+                <a href="#result-transfer"
+                  >Full transfer table <span aria-hidden="true">→</span></a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+        <noscript
+          ><p>
+            <a href="#result-transfer">Read the complete cross-sensor results</a
+            >.
+          </p></noscript
+        >
+      </section>
+
+      <section
+        class="wrap paper-section"
+        id="results"
+        aria-labelledby="results-title"
+      >
+        <div class="section-heading">
+          <h2 id="results-title">Results</h2>
+          <p>
+            Outdoor results use dataset annotations. The indoor and
+            beam-reduction studies measure agreement with color-derived
+            pseudo-labels.
+          </p>
+        </div>
+        <div
+          class="result-picker"
+          role="tablist"
+          aria-label="Choose an evaluation table"
+          hidden
+        >
+          <button
+            type="button"
+            role="tab"
+            id="tab-transfer"
+            data-result="transfer"
+            aria-controls="panel-transfer"
+            aria-selected="true"
+          >
+            Sensor transfer
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-outdoor"
+            data-result="outdoor"
+            aria-controls="panel-outdoor"
+            aria-selected="false"
+          >
+            SemanticKITTI
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-indoor"
+            data-result="indoor"
+            aria-controls="panel-indoor"
+            aria-selected="false"
+          >
+            Indoor agreement
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-efficiency"
+            data-result="efficiency"
+            aria-controls="panel-efficiency"
+            aria-selected="false"
+          >
+            Beams &amp; runtime
+          </button>
+        </div>
+        <div class="result-panel" id="panel-transfer">
+          <header class="result-head">
+            <span class="table-reference">Table III</span>
+            <h3 id="result-transfer-caption">
+              Frozen-model transfer across physical LiDAR sensors
+            </h3>
+            <div
+              class="column-controls"
+              role="group"
+              aria-label="Scroll table columns"
+              hidden
+            >
+              <span aria-hidden="true">Columns</span>
+              <button
+                type="button"
+                data-direction="previous"
+                aria-label="Show previous columns"
+                title="Show previous columns"
+              ></button>
+              <button
+                type="button"
+                data-direction="next"
+                aria-label="Show more columns"
+                title="Show more columns"
+              ></button>
+            </div>
+          </header>
+          <div
+            class="table-scroll"
+            role="region"
+            tabindex="0"
+            aria-labelledby="result-transfer-caption"
+          >
+            <table
+              id="result-transfer"
+              aria-labelledby="result-transfer-caption"
+              aria-describedby="result-transfer-note"
+            >
+              <colgroup span="1"></colgroup>
+              <colgroup span="3"></colgroup>
+              <colgroup span="5"></colgroup>
+              <thead>
+                <tr>
+                  <th id="result-transfer-label0" scope="col" rowspan="2">
+                    Dataset &amp; sensor
+                  </th>
+                  <th id="result-transfer-group0" scope="colgroup" colspan="3">
+                    <span>Mean point IoU (%)</span>
+                  </th>
+                  <th id="result-transfer-group1" scope="colgroup" colspan="5">
+                    <span>Learned mapping · per-class point IoU (%)</span>
+                  </th>
+                </tr>
+                <tr>
+                  <th id="result-transfer-metric0" data-miou scope="col">
+                    Image resize
+                  </th>
+                  <th id="result-transfer-metric1" data-miou scope="col">
+                    Hard projection
+                  </th>
+                  <th id="result-transfer-metric2" data-miou scope="col">
+                    Learned mapping
+                  </th>
+                  <th id="result-transfer-metric3" scope="col">Vehicle</th>
+                  <th id="result-transfer-metric4" scope="col">Ground</th>
+                  <th id="result-transfer-metric5" scope="col">Building</th>
+                  <th id="result-transfer-metric6" scope="col">Person</th>
+                  <th id="result-transfer-metric7" scope="col">Vegetation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-dataset="pandaset" data-sensor-key="pandaset">
+                  <th id="result-transfer-row0" scope="row">
+                    PandaSet <small class="row-sensor">Pandar64</small>
+                  </th>
+                  <td
+                    headers="result-transfer-row0 result-transfer-group0 result-transfer-metric0"
+                  >
+                    62.50
+                  </td>
+                  <td
+                    headers="result-transfer-row0 result-transfer-group0 result-transfer-metric1"
+                  >
+                    60.52
+                  </td>
+                  <td
+                    headers="result-transfer-row0 result-transfer-group0 result-transfer-metric2"
+                  >
+                    <strong>71.30</strong>
+                  </td>
+                  <td
+                    headers="result-transfer-row0 result-transfer-group1 result-transfer-metric3"
+                  >
+                    80.45
+                  </td>
+                  <td
+                    headers="result-transfer-row0 result-transfer-group1 result-transfer-metric4"
+                  >
+                    83.39
+                  </td>
+                  <td
+                    headers="result-transfer-row0 result-transfer-group1 result-transfer-metric5"
+                  >
+                    82.14
+                  </td>
+                  <td
+                    headers="result-transfer-row0 result-transfer-group1 result-transfer-metric6"
+                  >
+                    46.06
+                  </td>
+                  <td
+                    headers="result-transfer-row0 result-transfer-group1 result-transfer-metric7"
+                  >
+                    64.45
+                  </td>
+                </tr>
+                <tr data-dataset="goose" data-sensor-key="goose">
+                  <th id="result-transfer-row1" scope="row">
+                    GOOSE <small class="row-sensor">VLS-128</small>
+                  </th>
+                  <td
+                    headers="result-transfer-row1 result-transfer-group0 result-transfer-metric0"
+                  >
+                    42.64
+                  </td>
+                  <td
+                    headers="result-transfer-row1 result-transfer-group0 result-transfer-metric1"
+                  >
+                    43.74
+                  </td>
+                  <td
+                    headers="result-transfer-row1 result-transfer-group0 result-transfer-metric2"
+                  >
+                    <strong>55.13</strong>
+                  </td>
+                  <td
+                    headers="result-transfer-row1 result-transfer-group1 result-transfer-metric3"
+                  >
+                    57.74
+                  </td>
+                  <td
+                    headers="result-transfer-row1 result-transfer-group1 result-transfer-metric4"
+                  >
+                    41.43
+                  </td>
+                  <td
+                    headers="result-transfer-row1 result-transfer-group1 result-transfer-metric5"
+                  >
+                    63.36
+                  </td>
+                  <td
+                    headers="result-transfer-row1 result-transfer-group1 result-transfer-metric6"
+                  >
+                    29.82
+                  </td>
+                  <td
+                    headers="result-transfer-row1 result-transfer-group1 result-transfer-metric7"
+                  >
+                    83.32
+                  </td>
+                </tr>
+                <tr data-dataset="kitti" data-sensor-key="kitti">
+                  <th id="result-transfer-row2" scope="row">
+                    SemanticKITTI <small class="row-sensor">HDL-64E</small>
+                  </th>
+                  <td
+                    headers="result-transfer-row2 result-transfer-group0 result-transfer-metric0"
+                  >
+                    46.41
+                  </td>
+                  <td
+                    headers="result-transfer-row2 result-transfer-group0 result-transfer-metric1"
+                  >
+                    44.95
+                  </td>
+                  <td
+                    headers="result-transfer-row2 result-transfer-group0 result-transfer-metric2"
+                  >
+                    <strong>66.27</strong>
+                  </td>
+                  <td
+                    headers="result-transfer-row2 result-transfer-group1 result-transfer-metric3"
+                  >
+                    74.88
+                  </td>
+                  <td
+                    headers="result-transfer-row2 result-transfer-group1 result-transfer-metric4"
+                  >
+                    65.34
+                  </td>
+                  <td
+                    headers="result-transfer-row2 result-transfer-group1 result-transfer-metric5"
+                  >
+                    78.68
+                  </td>
+                  <td
+                    headers="result-transfer-row2 result-transfer-group1 result-transfer-metric6"
+                  >
+                    48.72
+                  </td>
+                  <td
+                    headers="result-transfer-row2 result-transfer-group1 result-transfer-metric7"
+                  >
+                    63.70
+                  </td>
+                </tr>
+                <tr
+                  data-dataset="rellis_ouster"
+                  data-sensor-key="rellis_ouster"
+                >
+                  <th
+                    id="result-transfer-row3"
+                    scope="row"
+                    aria-label="RELLIS-3D, OS1-64"
+                  >
+                    RELLIS-3D <small class="row-sensor">OS1-64</small>
+                  </th>
+                  <td
+                    headers="result-transfer-row3 result-transfer-group0 result-transfer-metric0"
+                  >
+                    39.95
+                  </td>
+                  <td
+                    headers="result-transfer-row3 result-transfer-group0 result-transfer-metric1"
+                  >
+                    45.03
+                  </td>
+                  <td
+                    headers="result-transfer-row3 result-transfer-group0 result-transfer-metric2"
+                  >
+                    <strong>48.37</strong>
+                  </td>
+                  <td
+                    headers="result-transfer-row3 result-transfer-group1 result-transfer-metric3"
+                  >
+                    <span aria-hidden="true">—</span
+                    ><span class="sr-only">No ground-truth support</span>
+                  </td>
+                  <td
+                    headers="result-transfer-row3 result-transfer-group1 result-transfer-metric4"
+                  >
+                    5.03
+                  </td>
+                  <td
+                    headers="result-transfer-row3 result-transfer-group1 result-transfer-metric5"
+                  >
+                    <span aria-hidden="true">—</span
+                    ><span class="sr-only">No ground-truth support</span>
+                  </td>
+                  <td
+                    headers="result-transfer-row3 result-transfer-group1 result-transfer-metric6"
+                  >
+                    59.51
+                  </td>
+                  <td
+                    headers="result-transfer-row3 result-transfer-group1 result-transfer-metric7"
+                  >
+                    80.56
+                  </td>
+                </tr>
+                <tr data-dataset="semanticposs" data-sensor-key="semanticposs">
+                  <th id="result-transfer-row4" scope="row">
+                    SemanticPOSS <small class="row-sensor">Pandora-40</small>
+                  </th>
+                  <td
+                    headers="result-transfer-row4 result-transfer-group0 result-transfer-metric0"
+                  >
+                    51.63
+                  </td>
+                  <td
+                    headers="result-transfer-row4 result-transfer-group0 result-transfer-metric1"
+                  >
+                    50.91
+                  </td>
+                  <td
+                    headers="result-transfer-row4 result-transfer-group0 result-transfer-metric2"
+                  >
+                    <strong>59.09</strong>
+                  </td>
+                  <td
+                    headers="result-transfer-row4 result-transfer-group1 result-transfer-metric3"
+                  >
+                    36.48
+                  </td>
+                  <td
+                    headers="result-transfer-row4 result-transfer-group1 result-transfer-metric4"
+                  >
+                    72.45
+                  </td>
+                  <td
+                    headers="result-transfer-row4 result-transfer-group1 result-transfer-metric5"
+                  >
+                    68.36
+                  </td>
+                  <td
+                    headers="result-transfer-row4 result-transfer-group1 result-transfer-metric6"
+                  >
+                    49.53
+                  </td>
+                  <td
+                    headers="result-transfer-row4 result-transfer-group1 result-transfer-metric7"
+                  >
+                    68.62
+                  </td>
+                </tr>
+                <tr
+                  data-dataset="rellis_velodyne"
+                  data-sensor-key="rellis_velodyne"
+                >
+                  <th
+                    id="result-transfer-row5"
+                    scope="row"
+                    aria-label="RELLIS-3D, VLP-32C"
+                  >
+                    RELLIS-3D <small class="row-sensor">VLP-32C</small>
+                  </th>
+                  <td
+                    headers="result-transfer-row5 result-transfer-group0 result-transfer-metric0"
+                  >
+                    36.33
+                  </td>
+                  <td
+                    headers="result-transfer-row5 result-transfer-group0 result-transfer-metric1"
+                  >
+                    25.42
+                  </td>
+                  <td
+                    headers="result-transfer-row5 result-transfer-group0 result-transfer-metric2"
+                  >
+                    <strong>42.03</strong>
+                  </td>
+                  <td
+                    headers="result-transfer-row5 result-transfer-group1 result-transfer-metric3"
+                  >
+                    <span aria-hidden="true">—</span
+                    ><span class="sr-only">No ground-truth support</span>
+                  </td>
+                  <td
+                    headers="result-transfer-row5 result-transfer-group1 result-transfer-metric4"
+                  >
+                    5.52
+                  </td>
+                  <td
+                    headers="result-transfer-row5 result-transfer-group1 result-transfer-metric5"
+                  >
+                    <span aria-hidden="true">—</span
+                    ><span class="sr-only">No ground-truth support</span>
+                  </td>
+                  <td
+                    headers="result-transfer-row5 result-transfer-group1 result-transfer-metric6"
+                  >
+                    41.08
+                  </td>
+                  <td
+                    headers="result-transfer-row5 result-transfer-group1 result-transfer-metric7"
+                  >
+                    79.50
+                  </td>
+                </tr>
+                <tr data-dataset="nuscenes" data-sensor-key="nuscenes">
+                  <th id="result-transfer-row6" scope="row">
+                    nuScenes <small class="row-sensor">HDL-32E</small>
+                  </th>
+                  <td
+                    headers="result-transfer-row6 result-transfer-group0 result-transfer-metric0"
+                  >
+                    47.56
+                  </td>
+                  <td
+                    headers="result-transfer-row6 result-transfer-group0 result-transfer-metric1"
+                  >
+                    38.34
+                  </td>
+                  <td
+                    headers="result-transfer-row6 result-transfer-group0 result-transfer-metric2"
+                  >
+                    <strong>58.80</strong>
+                  </td>
+                  <td
+                    headers="result-transfer-row6 result-transfer-group1 result-transfer-metric3"
+                  >
+                    63.82
+                  </td>
+                  <td
+                    headers="result-transfer-row6 result-transfer-group1 result-transfer-metric4"
+                  >
+                    84.53
+                  </td>
+                  <td
+                    headers="result-transfer-row6 result-transfer-group1 result-transfer-metric5"
+                  >
+                    55.32
+                  </td>
+                  <td
+                    headers="result-transfer-row6 result-transfer-group1 result-transfer-metric6"
+                  >
+                    43.94
+                  </td>
+                  <td
+                    headers="result-transfer-row6 result-transfer-group1 result-transfer-metric7"
+                  >
+                    46.38
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note" id="result-transfer-note">
+            All values are point IoU percentages. The three mIoU columns report
+            image resizing, hard calibrated angular projection and learned
+            residual aggregation using a frozen model without target-specific
+            adaptation. Each RELLIS-3D row averages ground, person and
+            vegetation, the three classes with ground-truth support. A dash
+            marks an unsupported class. The other rows average all five classes.
+            For nuScenes, building uses the broader manmade category.
+          </p>
+        </div>
+        <div class="result-panel" id="panel-outdoor">
+          <header class="result-head">
+            <span class="table-reference">Table I</span>
+            <h3 id="result-outdoor-caption">
+              SemanticKITTI validation segmentation
+            </h3>
+          </header>
+          <div
+            class="table-scroll"
+            role="region"
+            tabindex="0"
+            aria-labelledby="result-outdoor-caption"
+          >
+            <table
+              id="result-outdoor"
+              aria-labelledby="result-outdoor-caption"
+              aria-describedby="result-outdoor-note"
+            >
+              <colgroup span="1"></colgroup>
+              <colgroup span="1"></colgroup>
+              <colgroup span="19"></colgroup>
+              <thead>
+                <tr>
+                  <th id="result-outdoor-label0" scope="col" rowspan="2">
+                    Method
+                  </th>
+                  <th id="result-outdoor-group0" scope="colgroup" colspan="1">
+                    <span>Overall (%)</span>
+                  </th>
+                  <th id="result-outdoor-group1" scope="colgroup" colspan="19">
+                    <span>Per-class IoU (%)</span>
+                  </th>
+                </tr>
+                <tr>
+                  <th id="result-outdoor-metric0" data-miou scope="col">
+                    mIoU
+                  </th>
+                  <th id="result-outdoor-metric1" scope="col">Car</th>
+                  <th id="result-outdoor-metric2" scope="col">Bicycle</th>
+                  <th id="result-outdoor-metric3" scope="col">Motorcycle</th>
+                  <th id="result-outdoor-metric4" scope="col">Truck</th>
+                  <th id="result-outdoor-metric5" scope="col">Other vehicle</th>
+                  <th id="result-outdoor-metric6" scope="col">Person</th>
+                  <th id="result-outdoor-metric7" scope="col">Bicyclist</th>
+                  <th id="result-outdoor-metric8" scope="col">Motorcyclist</th>
+                  <th id="result-outdoor-metric9" scope="col">Road</th>
+                  <th id="result-outdoor-metric10" scope="col">Parking</th>
+                  <th id="result-outdoor-metric11" scope="col">Sidewalk</th>
+                  <th id="result-outdoor-metric12" scope="col">Other ground</th>
+                  <th id="result-outdoor-metric13" scope="col">Building</th>
+                  <th id="result-outdoor-metric14" scope="col">Fence</th>
+                  <th id="result-outdoor-metric15" scope="col">Vegetation</th>
+                  <th id="result-outdoor-metric16" scope="col">Trunk</th>
+                  <th id="result-outdoor-metric17" scope="col">Terrain</th>
+                  <th id="result-outdoor-metric18" scope="col">Pole</th>
+                  <th id="result-outdoor-metric19" scope="col">Traffic sign</th>
+                </tr>
+              </thead>
+              <tbody
+                aria-label="Published supervised methods reported by RangeSAM"
+              >
+                <tr>
+                  <th id="result-outdoor-row0" scope="row">KPRNet</th>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group0 result-outdoor-metric0"
+                  >
+                    63.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric1"
+                  >
+                    95.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric2"
+                  >
+                    54.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric3"
+                  >
+                    47.9
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric4"
+                  >
+                    23.6
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric5"
+                  >
+                    42.6
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric6"
+                  >
+                    65.9
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric7"
+                  >
+                    65.0
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric8"
+                  >
+                    16.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric9"
+                  >
+                    <strong>93.2</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric10"
+                  >
+                    <strong>73.9</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric11"
+                  >
+                    <strong>80.6</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric12"
+                  >
+                    30.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric13"
+                  >
+                    91.7
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric14"
+                  >
+                    68.4
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric15"
+                  >
+                    85.7
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric16"
+                  >
+                    69.8
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric17"
+                  >
+                    71.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric18"
+                  >
+                    58.7
+                  </td>
+                  <td
+                    headers="result-outdoor-row0 result-outdoor-group1 result-outdoor-metric19"
+                  >
+                    64.1
+                  </td>
+                </tr>
+                <tr>
+                  <th id="result-outdoor-row1" scope="row">Lite-HDSeg</th>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group0 result-outdoor-metric0"
+                  >
+                    63.8
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric1"
+                  >
+                    92.3
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric2"
+                  >
+                    40.0
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric3"
+                  >
+                    55.4
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric4"
+                  >
+                    37.7
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric5"
+                  >
+                    39.6
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric6"
+                  >
+                    59.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric7"
+                  >
+                    71.6
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric8"
+                  >
+                    54.3
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric9"
+                  >
+                    93.0
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric10"
+                  >
+                    68.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric11"
+                  >
+                    78.3
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric12"
+                  >
+                    29.3
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric13"
+                  >
+                    91.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric14"
+                  >
+                    65.0
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric15"
+                  >
+                    78.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric16"
+                  >
+                    65.8
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric17"
+                  >
+                    65.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric18"
+                  >
+                    59.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row1 result-outdoor-group1 result-outdoor-metric19"
+                  >
+                    <strong>67.7</strong>
+                  </td>
+                </tr>
+                <tr>
+                  <th id="result-outdoor-row2" scope="row">MPF</th>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group0 result-outdoor-metric0"
+                  >
+                    55.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric1"
+                  >
+                    93.4
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric2"
+                  >
+                    30.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric3"
+                  >
+                    38.3
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric4"
+                  >
+                    26.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric5"
+                  >
+                    28.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric6"
+                  >
+                    48.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric7"
+                  >
+                    46.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric8"
+                  >
+                    18.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric9"
+                  >
+                    90.6
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric10"
+                  >
+                    62.3
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric11"
+                  >
+                    74.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric12"
+                  >
+                    30.6
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric13"
+                  >
+                    88.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric14"
+                  >
+                    59.7
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric15"
+                  >
+                    83.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric16"
+                  >
+                    59.7
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric17"
+                  >
+                    69.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric18"
+                  >
+                    49.7
+                  </td>
+                  <td
+                    headers="result-outdoor-row2 result-outdoor-group1 result-outdoor-metric19"
+                  >
+                    58.1
+                  </td>
+                </tr>
+                <tr>
+                  <th id="result-outdoor-row3" scope="row">FIDNet</th>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group0 result-outdoor-metric0"
+                  >
+                    59.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric1"
+                  >
+                    93.9
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric2"
+                  >
+                    54.7
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric3"
+                  >
+                    48.9
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric4"
+                  >
+                    27.6
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric5"
+                  >
+                    23.9
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric6"
+                  >
+                    62.3
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric7"
+                  >
+                    59.8
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric8"
+                  >
+                    23.7
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric9"
+                  >
+                    90.6
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric10"
+                  >
+                    59.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric11"
+                  >
+                    75.8
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric12"
+                  >
+                    26.7
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric13"
+                  >
+                    88.9
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric14"
+                  >
+                    60.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric15"
+                  >
+                    84.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric16"
+                  >
+                    64.4
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric17"
+                  >
+                    69.0
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric18"
+                  >
+                    53.3
+                  </td>
+                  <td
+                    headers="result-outdoor-row3 result-outdoor-group1 result-outdoor-metric19"
+                  >
+                    62.8
+                  </td>
+                </tr>
+                <tr>
+                  <th id="result-outdoor-row4" scope="row">RangeViT</th>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group0 result-outdoor-metric0"
+                  >
+                    64.0
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric1"
+                  >
+                    95.4
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric2"
+                  >
+                    55.8
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric3"
+                  >
+                    43.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric4"
+                  >
+                    29.8
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric5"
+                  >
+                    42.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric6"
+                  >
+                    63.9
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric7"
+                  >
+                    58.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric8"
+                  >
+                    38.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric9"
+                  >
+                    93.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric10"
+                  >
+                    70.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric11"
+                  >
+                    80.0
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric12"
+                  >
+                    32.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric13"
+                  >
+                    92.0
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric14"
+                  >
+                    69.0
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric15"
+                  >
+                    85.3
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric16"
+                  >
+                    70.6
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric17"
+                  >
+                    71.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric18"
+                  >
+                    60.8
+                  </td>
+                  <td
+                    headers="result-outdoor-row4 result-outdoor-group1 result-outdoor-metric19"
+                  >
+                    64.7
+                  </td>
+                </tr>
+                <tr>
+                  <th id="result-outdoor-row5" scope="row">CENet</th>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group0 result-outdoor-metric0"
+                  >
+                    64.7
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric1"
+                  >
+                    91.9
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric2"
+                  >
+                    58.6
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric3"
+                  >
+                    50.3
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric4"
+                  >
+                    40.6
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric5"
+                  >
+                    42.3
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric6"
+                  >
+                    68.9
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric7"
+                  >
+                    65.9
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric8"
+                  >
+                    43.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric9"
+                  >
+                    90.3
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric10"
+                  >
+                    60.9
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric11"
+                  >
+                    75.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric12"
+                  >
+                    31.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric13"
+                  >
+                    91.0
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric14"
+                  >
+                    66.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric15"
+                  >
+                    84.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric16"
+                  >
+                    69.7
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric17"
+                  >
+                    70.0
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric18"
+                  >
+                    61.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row5 result-outdoor-group1 result-outdoor-metric19"
+                  >
+                    67.6
+                  </td>
+                </tr>
+                <tr>
+                  <th id="result-outdoor-row6" scope="row">MaskRange</th>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group0 result-outdoor-metric0"
+                  >
+                    66.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric1"
+                  >
+                    94.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric2"
+                  >
+                    56.0
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric3"
+                  >
+                    55.7
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric4"
+                  >
+                    59.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric5"
+                  >
+                    52.4
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric6"
+                  >
+                    67.6
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric7"
+                  >
+                    64.8
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric8"
+                  >
+                    31.8
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric9"
+                  >
+                    91.7
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric10"
+                  >
+                    70.7
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric11"
+                  >
+                    77.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric12"
+                  >
+                    29.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric13"
+                  >
+                    90.6
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric14"
+                  >
+                    65.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric15"
+                  >
+                    84.6
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric16"
+                  >
+                    68.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric17"
+                  >
+                    69.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric18"
+                  >
+                    60.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row6 result-outdoor-group1 result-outdoor-metric19"
+                  >
+                    66.6
+                  </td>
+                </tr>
+                <tr>
+                  <th id="result-outdoor-row7" scope="row">RangeFormer</th>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group0 result-outdoor-metric0"
+                  >
+                    <strong>73.3</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric1"
+                  >
+                    <strong>96.7</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric2"
+                  >
+                    <strong>69.4</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric3"
+                  >
+                    <strong>73.7</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric4"
+                  >
+                    59.9
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric5"
+                  >
+                    <strong>66.2</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric6"
+                  >
+                    78.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric7"
+                  >
+                    <strong>75.9</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric8"
+                  >
+                    58.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric9"
+                  >
+                    92.4
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric10"
+                  >
+                    73.0
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric11"
+                  >
+                    78.8
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric12"
+                  >
+                    42.4
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric13"
+                  >
+                    <strong>92.3</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric14"
+                  >
+                    <strong>70.1</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric15"
+                  >
+                    <strong>86.6</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric16"
+                  >
+                    <strong>73.3</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric17"
+                  >
+                    <strong>72.8</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric18"
+                  >
+                    66.4
+                  </td>
+                  <td
+                    headers="result-outdoor-row7 result-outdoor-group1 result-outdoor-metric19"
+                  >
+                    66.6
+                  </td>
+                </tr>
+                <tr>
+                  <th id="result-outdoor-row8" scope="row">RangeSAM</th>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group0 result-outdoor-metric0"
+                  >
+                    60.9
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric1"
+                  >
+                    91.7
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric2"
+                  >
+                    42.0
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric3"
+                  >
+                    44.3
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric4"
+                  >
+                    41.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric5"
+                  >
+                    36.1
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric6"
+                  >
+                    55.9
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric7"
+                  >
+                    54.4
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric8"
+                  >
+                    30.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric9"
+                  >
+                    92.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric10"
+                  >
+                    67.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric11"
+                  >
+                    77.2
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric12"
+                  >
+                    28.6
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric13"
+                  >
+                    89.8
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric14"
+                  >
+                    62.8
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric15"
+                  >
+                    84.5
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric16"
+                  >
+                    66.9
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric17"
+                  >
+                    69.8
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric18"
+                  >
+                    58.9
+                  </td>
+                  <td
+                    headers="result-outdoor-row8 result-outdoor-group1 result-outdoor-metric19"
+                  >
+                    62.4
+                  </td>
+                </tr>
+              </tbody>
+              <tbody aria-label="Our model">
+                <tr>
+                  <th id="result-outdoor-row9" scope="row">
+                    Ours (pseudo-label training)
+                  </th>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group0 result-outdoor-metric0"
+                  >
+                    43.04
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric1"
+                  >
+                    81.71
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric2"
+                  >
+                    9.00
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric3"
+                  >
+                    41.36
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric4"
+                  >
+                    67.19
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric5"
+                  >
+                    58.40
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric6"
+                  >
+                    74.01
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric7"
+                  >
+                    1.04
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric8"
+                  >
+                    0.00
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric9"
+                  >
+                    91.91
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric10"
+                  >
+                    0.00
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric11"
+                  >
+                    69.96
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric12"
+                  >
+                    0.00
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric13"
+                  >
+                    74.93
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric14"
+                  >
+                    43.88
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric15"
+                  >
+                    82.99
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric16"
+                  >
+                    22.78
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric17"
+                  >
+                    0.19
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric18"
+                  >
+                    47.00
+                  </td>
+                  <td
+                    headers="result-outdoor-row9 result-outdoor-group1 result-outdoor-metric19"
+                  >
+                    51.45
+                  </td>
+                </tr>
+                <tr>
+                  <th id="result-outdoor-row10" scope="row">
+                    Ours (KITTI fine-tuned)
+                  </th>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group0 result-outdoor-metric0"
+                  >
+                    66.54
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric1"
+                  >
+                    93.26
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric2"
+                  >
+                    41.04
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric3"
+                  >
+                    60.34
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric4"
+                  >
+                    <strong>76.22</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric5"
+                  >
+                    62.99
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric6"
+                  >
+                    <strong>78.44</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric7"
+                  >
+                    57.24
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric8"
+                  >
+                    <strong>59.98</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric9"
+                  >
+                    92.94
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric10"
+                  >
+                    48.08
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric11"
+                  >
+                    78.91
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric12"
+                  >
+                    <strong>49.41</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric13"
+                  >
+                    78.88
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric14"
+                  >
+                    49.57
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric15"
+                  >
+                    86.12
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric16"
+                  >
+                    49.49
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric17"
+                  >
+                    69.57
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric18"
+                  >
+                    <strong>69.21</strong>
+                  </td>
+                  <td
+                    headers="result-outdoor-row10 result-outdoor-group1 result-outdoor-metric19"
+                  >
+                    62.59
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note" id="result-outdoor-note">
+            SemanticKITTI mIoU averages all 19 classes, including classes with
+            zero IoU. All values are percentages. The first nine rows give
+            supervised results reported by RangeSAM. The final two rows show our
+            student trained on pseudo-labels and after SemanticKITTI
+            fine-tuning. Bold identifies the best value in each metric column.
+          </p>
+        </div>
+        <div class="result-panel" id="panel-indoor">
+          <header class="result-head">
+            <span class="table-reference">Table II</span>
+            <h3 id="result-indoor-caption">
+              Indoor agreement with the color teacher
+            </h3>
+          </header>
+          <div
+            class="table-scroll"
+            role="region"
+            tabindex="0"
+            aria-labelledby="result-indoor-caption"
+          >
+            <table
+              id="result-indoor"
+              aria-labelledby="result-indoor-caption"
+              aria-describedby="result-indoor-note"
+            >
+              <colgroup span="1"></colgroup>
+              <colgroup span="1"></colgroup>
+              <colgroup span="5"></colgroup>
+              <thead>
+                <tr>
+                  <th id="result-indoor-label0" scope="col" rowspan="2">
+                    Method
+                  </th>
+                  <th id="result-indoor-group0" scope="colgroup" colspan="1">
+                    <span>Overall (%)</span>
+                  </th>
+                  <th id="result-indoor-group1" scope="colgroup" colspan="5">
+                    <span>Per-class IoU (%)</span>
+                  </th>
+                </tr>
+                <tr>
+                  <th id="result-indoor-metric0" data-miou scope="col">mIoU</th>
+                  <th id="result-indoor-metric1" scope="col">Chair</th>
+                  <th id="result-indoor-metric2" scope="col">Floor</th>
+                  <th id="result-indoor-metric3" scope="col">Table</th>
+                  <th id="result-indoor-metric4" scope="col">Wall</th>
+                  <th id="result-indoor-metric5" scope="col">Person</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th id="result-indoor-row0" scope="row">Ours</th>
+                  <td
+                    headers="result-indoor-row0 result-indoor-group0 result-indoor-metric0"
+                  >
+                    69.44
+                  </td>
+                  <td
+                    headers="result-indoor-row0 result-indoor-group1 result-indoor-metric1"
+                  >
+                    55.80
+                  </td>
+                  <td
+                    headers="result-indoor-row0 result-indoor-group1 result-indoor-metric2"
+                  >
+                    87.34
+                  </td>
+                  <td
+                    headers="result-indoor-row0 result-indoor-group1 result-indoor-metric3"
+                  >
+                    30.86
+                  </td>
+                  <td
+                    headers="result-indoor-row0 result-indoor-group1 result-indoor-metric4"
+                  >
+                    93.40
+                  </td>
+                  <td
+                    headers="result-indoor-row0 result-indoor-group1 result-indoor-metric5"
+                  >
+                    79.77
+                  </td>
+                </tr>
+                <tr>
+                  <th id="result-indoor-row1" scope="row">
+                    SAM3 (reflectivity)
+                  </th>
+                  <td
+                    headers="result-indoor-row1 result-indoor-group0 result-indoor-metric0"
+                  >
+                    32.76
+                  </td>
+                  <td
+                    headers="result-indoor-row1 result-indoor-group1 result-indoor-metric1"
+                  >
+                    17.00
+                  </td>
+                  <td
+                    headers="result-indoor-row1 result-indoor-group1 result-indoor-metric2"
+                  >
+                    34.88
+                  </td>
+                  <td
+                    headers="result-indoor-row1 result-indoor-group1 result-indoor-metric3"
+                  >
+                    16.41
+                  </td>
+                  <td
+                    headers="result-indoor-row1 result-indoor-group1 result-indoor-metric4"
+                  >
+                    38.88
+                  </td>
+                  <td
+                    headers="result-indoor-row1 result-indoor-group1 result-indoor-metric5"
+                  >
+                    56.64
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note" id="result-indoor-note">
+            Point IoU (%) is measured against SAM3 pseudo-labels from recorded
+            color on held-out Ouster OS0-128 scans. Both methods use LiDAR at
+            inference. SAM3 receives reflectivity for its baseline predictions.
+          </p>
+        </div>
+        <div class="result-panel" id="panel-efficiency">
+          <header class="result-head">
+            <span class="table-reference">Table IV</span>
+            <h3 id="result-efficiency-caption">
+              Beam reduction and runtime on Ouster scans
+            </h3>
+          </header>
+          <div
+            class="table-scroll"
+            role="region"
+            tabindex="0"
+            aria-labelledby="result-efficiency-caption"
+          >
+            <table
+              id="result-efficiency"
+              aria-labelledby="result-efficiency-caption"
+              aria-describedby="result-efficiency-note"
+            >
+              <colgroup span="1"></colgroup>
+              <colgroup span="2"></colgroup>
+              <colgroup span="2"></colgroup>
+              <colgroup span="2"></colgroup>
+              <colgroup span="2"></colgroup>
+              <thead>
+                <tr>
+                  <th id="result-efficiency-label0" scope="col" rowspan="2">
+                    Beams
+                  </th>
+                  <th
+                    id="result-efficiency-group0"
+                    scope="colgroup"
+                    colspan="2"
+                  >
+                    <span>Base</span>
+                  </th>
+                  <th
+                    id="result-efficiency-group1"
+                    scope="colgroup"
+                    colspan="2"
+                  >
+                    <span>Large</span>
+                  </th>
+                  <th
+                    id="result-efficiency-group2"
+                    scope="colgroup"
+                    colspan="2"
+                  >
+                    <span>Huge+</span>
+                  </th>
+                  <th
+                    id="result-efficiency-group3"
+                    scope="colgroup"
+                    colspan="2"
+                  >
+                    <span>SAM3 on reflectivity</span>
+                  </th>
+                </tr>
+                <tr>
+                  <th id="result-efficiency-metric0" data-miou scope="col">
+                    mIoU (%)
+                  </th>
+                  <th id="result-efficiency-metric1" scope="col">ms/scan</th>
+                  <th id="result-efficiency-metric2" data-miou scope="col">
+                    mIoU (%)
+                  </th>
+                  <th id="result-efficiency-metric3" scope="col">ms/scan</th>
+                  <th id="result-efficiency-metric4" data-miou scope="col">
+                    mIoU (%)
+                  </th>
+                  <th id="result-efficiency-metric5" scope="col">ms/scan</th>
+                  <th id="result-efficiency-metric6" data-miou scope="col">
+                    mIoU (%)
+                  </th>
+                  <th id="result-efficiency-metric7" scope="col">ms/scan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th id="result-efficiency-row0" scope="row">256</th>
+                  <td
+                    headers="result-efficiency-row0 result-efficiency-group0 result-efficiency-metric0"
+                  >
+                    64.91
+                  </td>
+                  <td
+                    headers="result-efficiency-row0 result-efficiency-group0 result-efficiency-metric1"
+                  >
+                    29.60
+                  </td>
+                  <td
+                    headers="result-efficiency-row0 result-efficiency-group1 result-efficiency-metric2"
+                  >
+                    69.72
+                  </td>
+                  <td
+                    headers="result-efficiency-row0 result-efficiency-group1 result-efficiency-metric3"
+                  >
+                    37.05
+                  </td>
+                  <td
+                    headers="result-efficiency-row0 result-efficiency-group2 result-efficiency-metric4"
+                  >
+                    73.19
+                  </td>
+                  <td
+                    headers="result-efficiency-row0 result-efficiency-group2 result-efficiency-metric5"
+                  >
+                    45.07
+                  </td>
+                  <td
+                    headers="result-efficiency-row0 result-efficiency-group3 result-efficiency-metric6"
+                  >
+                    59.42
+                  </td>
+                  <td
+                    headers="result-efficiency-row0 result-efficiency-group3 result-efficiency-metric7"
+                  >
+                    134.99
+                  </td>
+                </tr>
+                <tr>
+                  <th id="result-efficiency-row1" scope="row">128</th>
+                  <td
+                    headers="result-efficiency-row1 result-efficiency-group0 result-efficiency-metric0"
+                  >
+                    67.38
+                  </td>
+                  <td
+                    headers="result-efficiency-row1 result-efficiency-group0 result-efficiency-metric1"
+                  >
+                    29.53
+                  </td>
+                  <td
+                    headers="result-efficiency-row1 result-efficiency-group1 result-efficiency-metric2"
+                  >
+                    71.44
+                  </td>
+                  <td
+                    headers="result-efficiency-row1 result-efficiency-group1 result-efficiency-metric3"
+                  >
+                    36.95
+                  </td>
+                  <td
+                    headers="result-efficiency-row1 result-efficiency-group2 result-efficiency-metric4"
+                  >
+                    73.76
+                  </td>
+                  <td
+                    headers="result-efficiency-row1 result-efficiency-group2 result-efficiency-metric5"
+                  >
+                    44.84
+                  </td>
+                  <td
+                    headers="result-efficiency-row1 result-efficiency-group3 result-efficiency-metric6"
+                  >
+                    62.57
+                  </td>
+                  <td
+                    headers="result-efficiency-row1 result-efficiency-group3 result-efficiency-metric7"
+                  >
+                    119.09
+                  </td>
+                </tr>
+                <tr>
+                  <th id="result-efficiency-row2" scope="row">64</th>
+                  <td
+                    headers="result-efficiency-row2 result-efficiency-group0 result-efficiency-metric0"
+                  >
+                    46.83
+                  </td>
+                  <td
+                    headers="result-efficiency-row2 result-efficiency-group0 result-efficiency-metric1"
+                  >
+                    29.39
+                  </td>
+                  <td
+                    headers="result-efficiency-row2 result-efficiency-group1 result-efficiency-metric2"
+                  >
+                    52.61
+                  </td>
+                  <td
+                    headers="result-efficiency-row2 result-efficiency-group1 result-efficiency-metric3"
+                  >
+                    36.90
+                  </td>
+                  <td
+                    headers="result-efficiency-row2 result-efficiency-group2 result-efficiency-metric4"
+                  >
+                    53.97
+                  </td>
+                  <td
+                    headers="result-efficiency-row2 result-efficiency-group2 result-efficiency-metric5"
+                  >
+                    44.82
+                  </td>
+                  <td
+                    headers="result-efficiency-row2 result-efficiency-group3 result-efficiency-metric6"
+                  >
+                    35.71
+                  </td>
+                  <td
+                    headers="result-efficiency-row2 result-efficiency-group3 result-efficiency-metric7"
+                  >
+                    113.26
+                  </td>
+                </tr>
+                <tr>
+                  <th id="result-efficiency-row3" scope="row">32</th>
+                  <td
+                    headers="result-efficiency-row3 result-efficiency-group0 result-efficiency-metric0"
+                  >
+                    40.76
+                  </td>
+                  <td
+                    headers="result-efficiency-row3 result-efficiency-group0 result-efficiency-metric1"
+                  >
+                    29.41
+                  </td>
+                  <td
+                    headers="result-efficiency-row3 result-efficiency-group1 result-efficiency-metric2"
+                  >
+                    42.37
+                  </td>
+                  <td
+                    headers="result-efficiency-row3 result-efficiency-group1 result-efficiency-metric3"
+                  >
+                    37.00
+                  </td>
+                  <td
+                    headers="result-efficiency-row3 result-efficiency-group2 result-efficiency-metric4"
+                  >
+                    44.71
+                  </td>
+                  <td
+                    headers="result-efficiency-row3 result-efficiency-group2 result-efficiency-metric5"
+                  >
+                    44.63
+                  </td>
+                  <td
+                    headers="result-efficiency-row3 result-efficiency-group3 result-efficiency-metric6"
+                  >
+                    1.49
+                  </td>
+                  <td
+                    headers="result-efficiency-row3 result-efficiency-group3 result-efficiency-metric7"
+                  >
+                    110.13
+                  </td>
+                </tr>
+                <tr>
+                  <th id="result-efficiency-row4" scope="row">16</th>
+                  <td
+                    headers="result-efficiency-row4 result-efficiency-group0 result-efficiency-metric0"
+                  >
+                    38.21
+                  </td>
+                  <td
+                    headers="result-efficiency-row4 result-efficiency-group0 result-efficiency-metric1"
+                  >
+                    29.56
+                  </td>
+                  <td
+                    headers="result-efficiency-row4 result-efficiency-group1 result-efficiency-metric2"
+                  >
+                    40.94
+                  </td>
+                  <td
+                    headers="result-efficiency-row4 result-efficiency-group1 result-efficiency-metric3"
+                  >
+                    36.81
+                  </td>
+                  <td
+                    headers="result-efficiency-row4 result-efficiency-group2 result-efficiency-metric4"
+                  >
+                    41.24
+                  </td>
+                  <td
+                    headers="result-efficiency-row4 result-efficiency-group2 result-efficiency-metric5"
+                  >
+                    44.57
+                  </td>
+                  <td
+                    headers="result-efficiency-row4 result-efficiency-group3 result-efficiency-metric6"
+                  >
+                    0.50
+                  </td>
+                  <td
+                    headers="result-efficiency-row4 result-efficiency-group3 result-efficiency-metric7"
+                  >
+                    108.27
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note" id="result-efficiency-note">
+            Mean IoU (%) measures five-class agreement with SAM3 color
+            pseudo-labels on 15 held-out scans. Higher agreement and lower
+            latency are better. Base, Large and Huge+ are DINOv3 backbone sizes.
+            The SAM3 baseline receives reflectivity. Latency is milliseconds per
+            scan on an RTX 5090, at batch size one with five cached prompts.
+            Accuracy and timing come from separate runs.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div class="footer-credit">
+          <span>Learn from Color, Deploy without it.</span
+          ><small>Powered by MOLGA</small>
+        </div>
+        <a href="#top">Back to top</a>
+      </div>
+    </footer>
+
+    <dialog id="film-dialog" aria-labelledby="film-title">
+      <div class="film-top">
+        <h2 id="film-title">Project video</h2>
+        <button type="button" id="close-film">Close</button>
+      </div>
+      <video
+        id="full-film"
+        playsinline
+        controls
+        preload="none"
+        poster="assets/video/project-film.webp"
+        width="1920"
+        height="1080"
+        aria-label="Research video with narration"
+      >
+        <source src="assets/video/project-film.mp4" type="video/mp4" />
+        <track
+          kind="captions"
+          src="assets/video/project-film.en.vtt"
+          srclang="en"
+          label="English"
+        />
+      </video>
+    </dialog>
+    <script defer src="navigation.js"></script>
+    <script defer src="main.js"></script>
+    <script defer src="comparison.js"></script>
+    <script defer src="results.js"></script>
+    <script defer src="method.js"></script>
+    <script defer src="cloud-view.js"></script>
+    <script defer src="explorer.js"></script>
+    <script defer src="beams.js"></script>
+    <script defer src="sensors.js"></script>
+  </body>
+</html>

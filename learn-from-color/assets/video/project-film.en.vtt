@@ -1,0 +1,89 @@
+WEBVTT
+
+1
+00:00:00.220 --> 00:00:09.443
+Can we learn rich semantics from color LiDAR, then deploy without color? Our model brings open-vocabulary segmentation to different spinning LiDAR sensors.
+
+2
+00:00:09.922 --> 00:00:21.383
+Training uses color-associated scans for supervision. At deployment, the model needs only range, reflectivity, validity, and calibration, across sensors with different beam counts.
+
+3
+00:00:21.861 --> 00:00:38.162
+During offline training, SAM3 generates masks, while SigLIP2 extracts language-aligned region features. We align these targets with measured LiDAR returns, then train our student with mask and feature supervision. The visual teachers are needed only during training.
+
+4
+00:00:38.640 --> 00:00:56.942
+At deployment, our residual angular canonicalizer maps calibrated LiDAR measurements onto a shared grid. A DINOv3 backbone, lightweight adaptation, and a detail decoder predict semantic classes and text-conditioned masks. The same trained weights work across beam layouts.
+
+5
+00:00:57.420 --> 00:01:03.628
+Independent text queries let us segment concepts such as granite rock and tree trunk, directly from LiDAR.
+
+6
+00:01:04.107 --> 00:01:09.192
+The same frozen model finds traffic signs and lights, without a new segmentation head.
+
+7
+00:01:09.670 --> 00:01:15.846
+Indoors, folding chair, table, and garbage can produce separate masks, using LiDAR alone.
+
+8
+00:01:16.324 --> 00:01:21.003
+Next, we reduce sampling density, starting at 256 beams.
+
+9
+00:01:21.481 --> 00:01:26.542
+At 128 beams, teacher agreement peaks for all three backbone sizes.
+
+10
+00:01:27.021 --> 00:01:32.072
+At 64 beams, segmentation remains coherent despite sparser measurements.
+
+11
+00:01:32.550 --> 00:01:41.672
+At 32 beams, Huge+ retains 44.7 percent teacher agreement; SAM3 on reflectivity falls to 1.5.
+
+12
+00:01:42.150 --> 00:01:48.861
+At 16 beams, Huge+ retains 41.2 percent, versus 0.5 for SAM3.
+
+13
+00:01:49.339 --> 00:01:57.478
+Across physical sensors, the same model achieves 71.30 percent mean intersection over union on PandaSet.
+
+14
+00:01:57.956 --> 00:02:01.464
+On GOOSE, it reaches 55.13 percent.
+
+15
+00:02:01.943 --> 00:02:07.248
+On KITTI, 66.27 percent, without target-specific adaptation.
+
+16
+00:02:07.727 --> 00:02:11.166
+On SemanticPOSS, 59.09 percent.
+
+17
+00:02:11.644 --> 00:02:16.658
+On nuScenes, 58.80 percent, with just 32 beams.
+
+18
+00:02:17.136 --> 00:02:24.420
+On off-road RELLIS, the 64-beam Ouster reaches 48.37 percent across three supported classes.
+
+19
+00:02:24.898 --> 00:02:30.400
+The 32-beam Velodyne reaches 42.03 percent on the same taxonomy.
+
+20
+00:02:30.878 --> 00:02:42.048
+On held-out indoor scans, our model reaches 69.44 percent mean intersection over union, compared with 32.76 for SAM3 on reflectivity.
+
+21
+00:02:42.526 --> 00:02:51.959
+At 128 beams, latency ranges from 30 to 45 milliseconds, while teacher agreement rises from 67 to 74 percent.
+
+22
+00:02:52.437 --> 00:02:59.242
+Learn semantics from color once. Deploy queryable perception across LiDAR sensors, without color. Thank you.
