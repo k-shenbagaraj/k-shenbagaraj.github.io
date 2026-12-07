@@ -4,7 +4,7 @@
   const rail = masthead.querySelector("nav");
   const hero = document.querySelector(".paper-hero");
   const theme = document.querySelector('meta[name="theme-color"]');
-  const links = [...rail.querySelectorAll("a")];
+  const links = [...rail.querySelectorAll('a[href^="#"]')];
   const sections = links.map((link) => document.querySelector(link.hash));
   const demos = rail.querySelector(".nav-demos");
   const trigger = demos.querySelector("summary");
