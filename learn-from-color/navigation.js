@@ -4,6 +4,7 @@
   const rail = masthead.querySelector("nav");
   const hero = document.querySelector(".paper-hero");
   const theme = document.querySelector('meta[name="theme-color"]');
+  const pageTab = rail.querySelector('[aria-current="page"]');
   const links = [...rail.querySelectorAll('a[href^="#"]')];
   const sections = links.map((link) => document.querySelector(link.hash));
   const demos = rail.querySelector(".nav-demos");
@@ -21,6 +22,10 @@
     if (masthead.hasAttribute("data-over-film") !== overFilm) {
       masthead.toggleAttribute("data-over-film", overFilm);
       theme.content = overFilm ? "#10171e" : "#fafcfa";
+    }
+    if (pageTab) {
+      placeIndicator(pageTab);
+      return;
     }
     const top = headerBottom + Math.min(innerHeight * 0.2, 140);
     let next = 0;
