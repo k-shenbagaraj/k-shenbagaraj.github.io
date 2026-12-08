@@ -3249,12 +3249,23 @@ dialog video {
     padding: 0.34rem 0.52rem;
   }
 }
-@media (max-width: 365px) {
+@media (max-width: 460px) {
+  .masthead-inner.wrap {
+    width: calc(100% - 1rem);
+  }
   .masthead nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.55fr);
     gap: 0;
   }
   .masthead .nav-tab {
-    padding-inline: 0.2rem;
+    padding-inline: 0.12rem;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.15;
+  }
+  .masthead .nav-demos > summary {
+    gap: 0.2rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
