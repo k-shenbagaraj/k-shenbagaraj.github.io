@@ -174,9 +174,8 @@
             <a class="resource" href="paper.pdf"
               ><i class="paper-icon" aria-hidden="true"></i>Paper</a
             >
-            <span class="resource pending"
-              ><i class="code-icon" aria-hidden="true">&lt;/&gt;</i>Code
-              <small>Coming soon</small></span
+            <a class="resource" href="https://github.com/k-shenbagaraj/learn-from-color"
+              ><i class="code-icon" aria-hidden="true">&lt;/&gt;</i>Code</a
             >
           </div>
         </div>
@@ -865,6 +864,13 @@
             or isolate the returns that match your selection.
           </p>
         </div>
+        <details id="inference-example">
+          <summary>View the inference code’s example output</summary>
+          <figure>
+            <img src="assets/inference-preview.png" width="1024" height="492" style="width:100%;height:auto" loading="lazy" alt="The same LiDAR scan queried for car, tree, and tree trunk. No car matches. Tree and tree trunk masks overlap." />
+            <figcaption>Green marks each prompt’s predicted mask over measured LiDAR reflectivity.</figcaption>
+          </figure>
+        </details>
         <div class="explorer" hidden>
           <fieldset class="scene-list">
             <legend class="sr-only">Choose a LiDAR recording</legend>
