@@ -7,6 +7,7 @@ if (copyButton && navigator.clipboard) {
       await navigator.clipboard.writeText(code.textContent);
       copyButton.textContent = 'Copied';
     } catch {
+      code.closest('details').open = true;
       const range = document.createRange();
       range.selectNodeContents(code);
       const selection = window.getSelection();
