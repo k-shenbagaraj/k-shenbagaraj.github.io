@@ -3285,3 +3285,45 @@ dialog video {
     display: none;
   }
 }
+
+#citation .bib-panel {
+  margin: 1.25rem 0 0;
+  border: 1px solid #cbdcd5;
+  border-radius: 14px;
+  background: #f6f9f7;
+  overflow: hidden;
+}
+.bib-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .8rem;
+  padding: .35rem clamp(.8rem, 2vw, 1.5rem);
+  border-bottom: 1px solid #d8e4de;
+}
+.bib-tools strong { margin-right: auto; color: var(--teal); }
+#citation .bib-tools :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 .4rem;
+  background: transparent;
+  border: 0;
+  color: var(--teal);
+  font-family: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+#citation .bib-tools [hidden] { display: none; }
+#citation .bib-tools :is(button, a):hover { text-decoration: underline; }
+#citation .bib-tools :focus-visible { outline-offset: -2px; }
+#citation .bib-panel pre {
+  margin: 0;
+  padding: clamp(.9rem, 2vw, 1.5rem);
+  background: transparent;
+  color: #29463b;
+  font: .85rem/1.7 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
