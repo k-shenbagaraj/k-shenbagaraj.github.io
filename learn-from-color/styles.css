@@ -3331,3 +3331,13 @@ dialog video {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.cite-disclosure { margin-top: .65rem; }
+.cite-disclosure summary {
+  width: fit-content;
+  min-height: 44px;
+  padding: .6rem 0;
+  color: var(--teal);
+  font-weight: 600;
+}
+#citation .cite-disclosure .cite-entry { margin-top: .25rem; }
