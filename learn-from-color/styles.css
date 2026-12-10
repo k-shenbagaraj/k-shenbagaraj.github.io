@@ -3293,30 +3293,41 @@ dialog video {
   line-height: 1.4;
 }
 #citation .cite-authors { max-width: 72ch; color: var(--muted); }
-#citation .cite-bib {
+#citation .cite-entry {
   max-width: 56rem;
-  margin: 1rem 0 0;
-  padding: 1rem;
-  border-left: 3px solid #8bb7aa;
+  margin-top: 1rem;
+  border: 1px solid #d6e2db;
+  border-radius: .65rem;
   background: #f6f9f7;
+}
+.cite-tools {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  padding: 0 .75rem;
+  border-bottom: 1px solid #dce6df;
+  font-size: .875rem;
+}
+.cite-tools strong { margin-right: auto; color: #29463b; }
+#citation .cite-tools :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 .45rem;
+  border: 0;
+  background: transparent;
+  color: var(--teal);
+  font: inherit;
+  text-decoration: none;
+}
+#citation .cite-tools [hidden] { display: none; }
+#citation .cite-tools :is(a, button):hover { text-decoration: underline; }
+#citation .cite-bib {
+  margin: 0;
+  padding: 1rem;
+  background: transparent;
   color: #29463b;
   font: .85rem/1.7 var(--mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-
-.cite-entry { max-width: 56rem; margin-top: 1rem; }
-.cite-copy {
-  display: block;
-  margin: 0 0 .25rem auto;
-  min-height: 44px;
-  padding: .25rem .65rem;
-  color: var(--teal);
-  background: transparent;
-  border: 0;
-  border-radius: .35rem;
-  font-size: .875rem;
-}
-.cite-copy[hidden] { display: none; }
-.cite-copy:hover { background: #eef5f1; }
-#citation .cite-entry pre { margin-top: 0; }
