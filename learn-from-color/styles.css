@@ -3304,3 +3304,19 @@ dialog video {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.cite-entry { max-width: 56rem; margin-top: 1rem; }
+.cite-copy {
+  display: block;
+  margin: 0 0 .25rem auto;
+  min-height: 44px;
+  padding: .25rem .65rem;
+  color: var(--teal);
+  background: transparent;
+  border: 0;
+  border-radius: .35rem;
+  font-size: .875rem;
+}
+.cite-copy[hidden] { display: none; }
+.cite-copy:hover { background: #eef5f1; }
+#citation .cite-entry pre { margin-top: 0; }
